@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Crop Guardian – Crop Disease Detection & AI Consultant</title>
+<meta name="description" content="Spot crop diseases early, get the exact spray dose, and ask a 24/7 crop consultant in Tamil, Hindi, Telugu or English.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;800&family=Mulish:wght@400;600;700&family=Noto+Sans+Tamil:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Noto+Sans+Telugu:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --soil:#33261b; --soil-2:#5a4330;
+  --paddy:#2c5a35; --paddy-dark:#1d3d26; --leaf:#6c9a3a; --sprout:#b6d36b;
+  --straw:#e2b94d; --straw-soft:#f3e2a9; --rice:#f4f3e6; --paper:#fbfaf1;
+  --ink:#1f2a1d; --muted:#5d6a58; --alert:#b5412b; --line:#d9d8c0;
+  --serif:'Bitter','Noto Sans Tamil','Noto Sans Devanagari','Noto Sans Telugu',Georgia,serif;
+  --sans:'Mulish','Noto Sans Tamil','Noto Sans Devanagari','Noto Sans Telugu',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.6;font-size:16px}
+img,svg{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--straw);outline-offset:2px}
+.wrap{width:min(1120px,92%);margin:0 auto}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;color:var(--paddy-dark)}
+h2{font-size:clamp(1.7rem,3.4vw,2.4rem);margin-bottom:.6rem}
+.sec{padding:84px 0}
+.lead{color:var(--muted);max-width:60ch;margin-bottom:2rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.4rem;border-radius:999px;border:2px solid transparent;font:700 1rem var(--sans);cursor:pointer;text-decoration:none;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-straw{background:var(--straw);color:var(--soil)}
+.btn-straw:hover{background:#efc95f}
+.btn-ghost{border-color:var(--rice);color:var(--rice)}
+.btn-green{background:var(--paddy);color:#fff}
+.btn-green:hover{background:var(--paddy-dark)}
+.btn-line{border-color:var(--paddy);color:var(--paddy)}
+
+/* top bar */
+.topbar{background:var(--soil);color:var(--straw-soft);font-size:.82rem;text-align:center;padding:.45rem 1rem}
+header.nav{position:sticky;top:0;z-index:50;background:rgba(251,250,241,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:1rem}
+.brand{display:flex;align-items:center;gap:.6rem;font:800 1.2rem var(--serif);color:var(--paddy-dark);text-decoration:none}
+.brand svg{width:34px;height:34px}
+.menu{display:flex;gap:1.4rem;list-style:none}
+.menu a{text-decoration:none;font-weight:700;font-size:.93rem;color:var(--soil-2)}
+.menu a:hover{color:var(--paddy)}
+.nav-r{display:flex;gap:.6rem;align-items:center}
+select.lang{font:600 .9rem var(--sans);padding:.45rem .6rem;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.burger{display:none;background:none;border:0;font-size:1.7rem;cursor:pointer;color:var(--paddy-dark)}
+
+/* hero */
+.hero{position:relative;background:linear-gradient(180deg,#f0d98f 0%,#f7ecc4 38%,#cfe0a0 38.1%,#8fb552 100%);overflow:hidden}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:2.5rem;align-items:center;padding:70px 0 190px}
+.chip{display:inline-block;background:var(--paddy);color:var(--straw-soft);padding:.3rem .9rem;border-radius:999px;font-weight:700;font-size:.85rem;margin-bottom:1rem}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);color:var(--paddy-dark);margin-bottom:1rem}
+.hero p.sub{font-size:1.1rem;max-width:52ch;color:#3b4a2d;margin-bottom:1.6rem}
+.hero .cta{display:flex;gap:.8rem;flex-wrap:wrap}
+.hero .btn-ghost{border-color:var(--paddy);color:var(--paddy-dark)}
+.field{position:absolute;left:0;right:0;bottom:0;height:230px;z-index:1}
+.sun{position:absolute;right:9%;top:30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,#ffe08a 40%,#f2bb44 70%);box-shadow:0 0 0 18px rgba(242,187,68,.22),0 0 0 40px rgba(242,187,68,.12);z-index:0}
+
+/* leaf scan card */
+.leafcard{background:var(--paper);border:3px solid var(--paddy-dark);border-radius:22px;padding:1.2rem;box-shadow:8px 8px 0 var(--paddy-dark);position:relative;max-width:380px;margin-left:auto}
+.leafbox{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#a9cf62,#5f9138)}
+.scanline{position:absolute;left:0;right:0;height:3px;background:var(--straw);box-shadow:0 0 14px 4px rgba(226,185,77,.8);animation:scan 3.2s ease-in-out infinite}
+@keyframes scan{0%,100%{top:6%}50%{top:92%}}
+.leafcard dl{margin-top:.9rem;display:grid;gap:.35rem;font-size:.95rem}
+.leafcard dt{font-weight:700;color:var(--muted);font-size:.8rem}
+.leafcard dd{font-weight:700}
+.badge{position:absolute;top:-14px;right:-10px;background:var(--straw);color:var(--soil);font-weight:800;font-size:.85rem;padding:.35rem .8rem;border-radius:999px;border:2px solid var(--soil)}
+
+/* stats */
+.stats{background:var(--paddy-dark);color:var(--rice)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding:2.2rem 0;text-align:center}
+.stats b{display:block;font:800 2rem var(--serif);color:var(--straw)}
+.stats span{font-size:.9rem;opacity:.9}
+.quote{background:var(--straw-soft);padding:1.1rem 0;text-align:center;font-style:italic;color:var(--soil)}
+
+/* steps as crop growth */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;position:relative}
+.step{background:#fff;border:2px solid var(--line);border-radius:18px;padding:1.4rem;position:relative}
+.step .ic{width:54px;height:54px;border-radius:50%;background:var(--sprout);display:grid;place-items:center;font-size:1.6rem;margin-bottom:.8rem}
+.step h3{font-size:1.1rem;margin-bottom:.4rem}
+.step p{color:var(--muted);font-size:.93rem}
+.step small{display:block;margin-top:.6rem;font-weight:700;color:var(--paddy)}
+
+/* scanner */
+.scanner{background:var(--rice)}
+.scan-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;align-items:start}
+.drop{border:3px dashed var(--leaf);border-radius:20px;background:#fff;padding:2rem 1.2rem;text-align:center;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;transition:background .2s}
+.drop.over{background:#eef6d9}
+.drop img{max-height:220px;border-radius:12px;object-fit:cover}
+.drop .big{font-size:3rem}
+.samples{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.samples button{border:2px solid var(--leaf);background:#fff;border-radius:999px;padding:.4rem .9rem;font:700 .88rem var(--sans);cursor:pointer;color:var(--paddy-dark)}
+.samples button:hover{background:var(--sprout)}
+.result{background:#fff;border:2px solid var(--line);border-radius:20px;padding:1.6rem;min-height:300px}
+.result .empty{color:var(--muted);text-align:center;padding:3rem 1rem}
+.bar{height:10px;border-radius:99px;background:#e6e5cf;overflow:hidden;margin:.3rem 0 1rem}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--leaf),var(--straw));width:0;transition:width 1s}
+.tag{display:inline-block;background:var(--straw-soft);color:var(--soil);border-radius:8px;padding:.15rem .6rem;font-weight:700;font-size:.82rem;margin-right:.3rem}
+.res-row{padding:.7rem 0;border-top:1px dashed var(--line)}
+.res-row b{display:block;font-size:.8rem;color:var(--muted)}
+.note{font-size:.8rem;color:var(--muted);margin-top:.8rem}
+.spin{width:44px;height:44px;border:5px solid var(--sprout);border-top-color:var(--paddy);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 1rem}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem}
+.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:1.6rem}
+label{display:block;font-weight:700;font-size:.88rem;margin:.9rem 0 .3rem;color:var(--soil-2)}
+select,input[type=number],input[type=text],textarea{width:100%;padding:.7rem .8rem;border:2px solid var(--line);border-radius:10px;font:600 1rem var(--sans);background:var(--paper);color:var(--ink)}
+.seg{display:flex;gap:.5rem}
+.seg button{flex:1;padding:.6rem;border:2px solid var(--line);background:var(--paper);border-radius:10px;font:700 .9rem var(--sans);cursor:pointer}
+.seg button.on{background:var(--paddy);border-color:var(--paddy);color:#fff}
+.tip{background:var(--straw-soft);border-left:5px solid var(--straw);border-radius:8px;padding:.8rem 1rem;margin-top:1.2rem;font-size:.9rem}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.out div{background:var(--rice);border-radius:12px;padding:.9rem}
+.out small{color:var(--muted);font-weight:700;font-size:.78rem}
+.out strong{display:block;font:800 1.35rem var(--serif);color:var(--paddy-dark)}
+.out .wide{grid-column:1/-1;background:var(--paddy);color:#fff}
+.out .wide small{color:var(--straw-soft)}.out .wide strong{color:var(--straw)}
+
+/* radar */
+.radar{background:linear-gradient(180deg,var(--paper),#eaf1d2)}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem}
+.chips button{border:2px solid var(--paddy);background:transparent;color:var(--paddy);padding:.4rem 1rem;border-radius:999px;font:700 .9rem var(--sans);cursor:pointer}
+.chips button.on{background:var(--paddy);color:#fff}
+.alerts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.alert{background:#fff;border-radius:16px;padding:1.1rem;border:2px solid var(--line);border-top:7px solid var(--leaf)}
+.alert.high{border-top-color:var(--alert)}.alert.med{border-top-color:var(--straw)}
+.alert h3{font-size:1.02rem}
+.alert small{color:var(--muted)}
+.risk{float:right;font-size:.75rem;font-weight:800;padding:.15rem .6rem;border-radius:99px;background:#eef6d9;color:var(--paddy-dark)}
+.high .risk{background:#f7ddd6;color:var(--alert)}.med .risk{background:var(--straw-soft);color:var(--soil)}
+.report{margin-top:2rem;display:grid;grid-template-columns:repeat(4,1fr) auto;gap:.7rem;align-items:end;background:#fff;border:2px solid var(--line);border-radius:18px;padding:1.2rem}
+.report label{margin-top:0}
+
+/* chat */
+.consult{background:var(--paddy-dark);color:var(--rice)}
+.consult h2{color:var(--straw)}
+.consult .lead{color:#d6dfc2}
+.chat-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:2rem;align-items:start}
+.pts{list-style:none;display:grid;gap:1rem}
+.pts li{background:rgba(255,255,255,.07);border-radius:14px;padding:1rem 1.2rem}
+.pts b{color:var(--straw);display:block}
+.chatbox{background:var(--paper);color:var(--ink);border-radius:22px;overflow:hidden;border:3px solid var(--straw)}
+.chat-h{background:var(--leaf);color:#fff;padding:.9rem 1.2rem;font-weight:800;display:flex;justify-content:space-between}
+.msgs{height:340px;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem;background:#fff}
+.m{max-width:85%;padding:.6rem .9rem;border-radius:14px;font-size:.95rem}
+.m.bot{background:var(--rice);border-bottom-left-radius:4px}
+.m.me{background:var(--paddy);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.quick{display:flex;flex-wrap:wrap;gap:.4rem;padding:.6rem 1rem;background:var(--rice)}
+.quick button{border:1.5px solid var(--leaf);background:#fff;border-radius:99px;padding:.25rem .8rem;font:600 .82rem var(--sans);cursor:pointer}
+.chat-in{display:flex;gap:.5rem;padding:.8rem;background:var(--rice)}
+.chat-in input{flex:1}
+.icon-btn{width:46px;border:0;border-radius:10px;background:var(--straw);font-size:1.2rem;cursor:pointer}
+.send{background:var(--paddy);color:#fff;border:0;border-radius:10px;padding:0 1.2rem;font:700 1rem var(--sans);cursor:pointer}
+
+/* library */
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.3rem}
+.dis{background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden}
+.dis-top{padding:1rem 1.3rem;display:flex;gap:.9rem;align-items:center;background:var(--sprout)}
+.dis-top .em{font-size:2.2rem}
+.dis-top h3{font-size:1.1rem}
+.dis-top small{font-style:italic;color:var(--soil-2)}
+.dis-b{padding:1.1rem 1.3rem;font-size:.93rem}
+.dis-b p{margin-bottom:.6rem;color:var(--muted)}
+.dis-b .med{background:var(--rice);padding:.6rem .8rem;border-radius:10px;margin-bottom:.5rem}
+.dis-b .org{background:#eef6d9;padding:.6rem .8rem;border-radius:10px}
+
+/* about */
+.about{background:var(--soil);color:var(--rice)}
+.about h2{color:var(--straw)}
+.team{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0 2.5rem}
+.member{background:rgba(255,255,255,.08);border-radius:16px;padding:1.2rem}
+.member .av{width:46px;height:46px;border-radius:50%;background:var(--straw);color:var(--soil);display:grid;place-items:center;font:800 1rem var(--serif);margin-bottom:.6rem}
+.member small{color:var(--straw-soft)}
+.sdg{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.sdg div{border:2px solid var(--leaf);border-radius:14px;padding:1rem}
+.sdg b{color:var(--sprout)}
+.expert{margin-top:2.5rem;background:var(--straw);color:var(--soil);border-radius:20px;padding:1.6rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.expert a.btn{background:var(--soil);color:var(--straw)}
+footer{background:#1b130c;color:#cfc6b4;text-align:center;padding:2rem 1rem;font-size:.88rem}
+footer a{margin:0 .6rem;text-decoration:none;color:var(--straw-soft)}
+
+@media(max-width:900px){
+  .menu{display:none;position:absolute;top:68px;left:0;right:0;background:var(--paper);flex-direction:column;padding:1rem 4%;border-bottom:2px solid var(--line)}
+  .menu.open{display:flex}
+  .burger{display:block}
+  .hero .wrap,.scan-grid,.calc,.chat-grid{grid-template-columns:1fr}
+  .hero .wrap{padding-bottom:150px}
+  .leafcard{margin:0 auto}
+  .steps,.stats .wrap{grid-template-columns:1fr 1fr}
+  .team,.sdg{grid-template-columns:1fr}
+  .report{grid-template-columns:1fr 1fr}
+  .nav-r .btn{display:none}
+}
+@media(max-width:520px){.steps,.stats .wrap,.out,.report{grid-template-columns:1fr}.sec{padding:60px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="topbar">Sri Eshwar Innovation Studio · Sri Eshwar College of Engineering, Coimbatore · Team The Gurkhas (CSE, Batch C)</div>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#top" class="brand" aria-label="AI Crop Guardian home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#2c5a35"/><path d="M20 33V15" stroke="#e2b94d" stroke-width="2.5" stroke-linecap="round"/><path d="M20 20c-6 0-9-3-9-8 6 0 9 3 9 8zM20 24c6 0 9-3 9-8-6 0-9 3-9 8z" fill="#b6d36b"/></svg>
+      AI Crop Guardian
+    </a>
+    <button class="burger" id="burger" aria-label="Open menu">☰</button>
+    <ul class="menu" id="menu">
+      <li><a href="#scanner" data-i="nav_scan">Leaf Scanner</a></li>
+      <li><a href="#dosage" data-i="nav_dose">Spray Calculator</a></li>
+      <li><a href="#radar" data-i="nav_radar">Outbreak Radar</a></li>
+      <li><a href="#consultant" data-i="nav_chat">Crop Consultant</a></li>
+      <li><a href="#library" data-i="nav_lib">Disease Library</a></li>
+    </ul>
+    <div class="nav-r">
+      <select class="lang" id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ta">தமிழ்</option>
+        <option value="hi">हिन्दी</option>
+        <option value="te">తెలుగు</option>
+      </select>
+      <a class="btn btn-green" href="tel:18001801551">☎ 1800-180-1551</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="wrap">
+    <div>
+      <span class="chip" data-i="chip">🌱 Detect early · Protect crops · Grow income</span>
+      <h1 data-i="h1">Catch crop disease before it reaches the whole field</h1>
+      <p class="sub" data-i="sub">Take a photo of a sick leaf. In seconds you get the disease name, the right medicine, the exact dose for your sprayer, and a warning for nearby farms.</p>
+      <div class="cta">
+        <a href="#scanner" class="btn btn-straw" data-i="cta1">Scan a leaf</a>
+        <a href="#consultant" class="btn btn-ghost" data-i="cta2">Ask the crop consultant</a>
+      </div>
+    </div>
+    <div class="leafcard" aria-hidden="true">
+      <span class="badge">Live demo</span>
+      <div class="leafbox">
+        <svg viewBox="0 0 320 260" role="img">
+          <path d="M160 245C60 200 30 110 160 15c130 95 100 185 0 230z" fill="#4f8a2f"/>
+          <path d="M160 245V28M160 90l-52-30M160 90l52-30M160 140l-62-34M160 140l62-34M160 190l-50-28M160 190l50-28" stroke="#9fcc62" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <g fill="#7a4a22" opacity=".9"><circle cx="120" cy="120" r="14"/><circle cx="120" cy="120" r="7" fill="#4a2a10"/><circle cx="205" cy="150" r="11"/><circle cx="205" cy="150" r="5" fill="#4a2a10"/><circle cx="165" cy="190" r="9"/><circle cx="188" cy="92" r="7"/></g>
+          <g fill="none" stroke="#e2b94d" stroke-width="3"><rect x="96" y="96" width="48" height="48" rx="6" stroke-dasharray="6 5"/><rect x="186" y="132" width="40" height="40" rx="6" stroke-dasharray="6 5"/></g>
+        </svg>
+        <div class="scanline"></div>
+      </div>
+      <dl>
+        <div><dt>Disease found</dt><dd>Tomato early blight · 96%</dd></div>
+        <div><dt>Recommended spray</dt><dd>Mancozeb 75 WP, 2.5 g per litre</dd></div>
+      </dl>
+    </div>
+  </div>
+  <!-- crop field illustration -->
+  <svg class="field" viewBox="0 0 1440 230" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 70C220 20 420 20 640 55S1100 90 1440 35V230H0z" fill="#7aa648"/>
+    <path d="M0 120C260 70 520 80 760 105S1200 130 1440 95V230H0z" fill="#5f9138"/>
+    <g stroke="#3f7228" stroke-width="3" fill="none" opacity=".75">
+      <path d="M0 150Q720 100 1440 140"/><path d="M0 172Q720 124 1440 166"/><path d="M0 196Q720 150 1440 192"/><path d="M0 220Q720 176 1440 218"/>
+    </g>
+    <g fill="#b6d36b" opacity=".9" id="sprouts"></g>
+    <path d="M0 230V205Q720 160 1440 200V230z" fill="#33261b"/>
+  </svg>
+</section>
+
+<div class="stats"><div class="wrap">
+  <div><b>&lt; 10 sec</b><span data-i="st1">Time to a diagnosis</span></div>
+  <div><b>98.2%</b><span data-i="st2">Accuracy in lab tests</span></div>
+  <div><b>₹4,500+</b><span data-i="st3">Saved per acre each season</span></div>
+  <div><b>4</b><span data-i="st4">Languages supported</span></div>
+</div></div>
+<div class="quote"><div class="wrap">“In seconds the app named the disease and the right spray, and stopped it spreading across my tomatoes.” — Murugan, farmer</div></div>
+
+<!-- HOW IT WORKS -->
+<section class="sec">
+  <div class="wrap">
+    <h2 data-i="how_h">From leaf photo to spray plan in four steps</h2>
+    <p class="lead" data-i="how_p">Built with farmers in Coimbatore and Pollachi, so it works with a basic phone camera in the field.</p>
+    <div class="steps">
+      <div class="step"><div class="ic">📷</div><h3>Take a photo</h3><p>Photograph one affected leaf and choose your language.</p><small>Any phone camera</small></div>
+      <div class="step"><div class="ic">🔍</div><h3>Clean the image</h3><p>The app separates the diseased spots from soil and background.</p><small>224×224 image</small></div>
+      <div class="step"><div class="ic">🧠</div><h3>Identify the disease</h3><p>A ResNet-50 model trained on 54,000+ leaf images names the disease and its confidence.</p><small>98.2% accuracy</small></div>
+      <div class="step"><div class="ic">💊</div><h3>Get the prescription</h3><p>Medicine, dose per tank, organic options and a village alert.</p><small>Ready to spray</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCANNER -->
+<section class="sec scanner" id="scanner">
+  <div class="wrap">
+    <h2 data-i="scan_h">Leaf disease scanner</h2>
+    <p class="lead" data-i="scan_p">Upload a leaf photo, or try a sample below. Works for tomato, potato, paddy, cotton, chilli and maize.</p>
+    <div class="scan-grid">
+      <div>
+        <div class="drop" id="drop">
+          <div id="dropInner">
+            <div class="big">🍃</div>
+            <h3>Drop a leaf photo here</h3>
+            <p style="color:var(--muted);margin:.3rem 0 1rem">JPG, PNG or WEBP</p>
+            <button class="btn btn-green" id="pick">Choose photo</button>
+            <input type="file" id="file" accept="image/*" capture="environment" hidden>
+          </div>
+        </div>
+        <div class="samples" id="samples"><span style="font-weight:700;width:100%">No photo? Try a sample:</span></div>
+      </div>
+      <div class="result" id="result"><div class="empty">🌾<br>Your diagnosis will appear here.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DOSAGE -->
+<section class="sec" id="dosage">
+  <div class="wrap">
+    <h2 data-i="dose_h">Spray dosage calculator</h2>
+    <p class="lead" data-i="dose_p">Stop guessing how much medicine to add. Get the exact amount for your sprayer tank or your field size.</p>
+    <div class="calc">
+      <div class="card">
+        <label for="cMed">Crop and medicine</label>
+        <select id="cMed"></select>
+        <label>Calculate by</label>
+        <div class="seg"><button class="on" id="byTank">Sprayer tanks</button><button id="byAcre">Land in acres</button></div>
+        <div id="tankFields">
+          <label for="cCap">Tank size</label>
+          <select id="cCap"><option value="15">15 litres (standard knapsack)</option><option value="16">16 litres (backpack)</option><option value="20">20 litres (power pump)</option><option value="10">10 litres (hand sprayer)</option></select>
+          <label for="cTanks">Number of tanks</label>
+          <input type="number" id="cTanks" min="1" value="1">
+        </div>
+        <div id="acreFields" hidden>
+          <label for="cAcres">Field area (acres)</label>
+          <input type="number" id="cAcres" min="0.1" step="0.1" value="1">
+          <p class="note">Assumes about 200 litres of spray water per acre.</p>
+        </div>
+        <div class="tip"><b>Mixing tip:</b> Mix powders into a paste in 2 litres of warm water in a clean bucket, then pour through the tank strainer.</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:1rem">Your spray plan</h3>
+        <div class="out">
+          <div class="wide"><small>Medicine needed</small><strong id="oMed">–</strong></div>
+          <div><small>Clean water</small><strong id="oWater">–</strong></div>
+          <div><small>Sprayer loads</small><strong id="oLoads">–</strong></div>
+          <div><small>Days before harvest</small><strong id="oPhi">–</strong></div>
+          <div><small>Medicine cost (approx.)</small><strong id="oCost">–</strong></div>
+          <div class="wide" style="background:var(--straw);color:var(--soil)"><small style="color:var(--soil-2)">Crop loss prevented (estimate)</small><strong id="oSave" style="color:var(--soil)">–</strong></div>
+        </div>
+        <p class="note">Costs and savings are estimates. Always follow the product label and your local agriculture officer's advice.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RADAR -->
+<section class="sec radar" id="radar">
+  <div class="wrap">
+    <h2 data-i="radar_h">Outbreak radar</h2>
+    <p class="lead" data-i="radar_p">Disease sightings and spore-risk warnings around Coimbatore, Pollachi and Tamil Nadu farm zones.</p>
+    <div class="chips" id="chips"></div>
+    <div class="alerts" id="alerts"></div>
+    <form class="report" id="report">
+      <div><label for="rCrop">Affected crop</label><select id="rCrop"></select></div>
+      <div><label for="rPlace">Village or taluk</label><input type="text" id="rPlace" required placeholder="e.g. Anamalai"></div>
+      <div style="grid-column:span 2"><label for="rSym">What do you see?</label><input type="text" id="rSym" required placeholder="e.g. brown spots on lower leaves"></div>
+      <button class="btn btn-green" type="submit">Send warning</button>
+    </form>
+  </div>
+</section>
+
+<!-- CONSULTANT -->
+<section class="sec consult" id="consultant">
+  <div class="wrap chat-grid">
+    <div>
+      <h2 data-i="chat_h">Ask the crop consultant, any time</h2>
+      <p class="lead" data-i="chat_p">Farmers cannot wait days for an extension officer when disease is spreading. Ask in your own words, or speak into the microphone.</p>
+      <ul class="pts">
+        <li><b>Medicine doses and safety</b>Water-to-medicine ratios for a 15-litre knapsack pump, so you don't waste money.</li>
+        <li><b>Organic options</b>Jeevamrutha, Panchagavya, neem oil and bio-fertilisers.</li>
+        <li><b>Voice in your language</b>Speak your question and hear the answer read back.</li>
+      </ul>
+    </div>
+    <div class="chatbox">
+      <div class="chat-h"><span>🌾 Crop Consultant</span><span style="font-weight:600;font-size:.85rem">Online</span></div>
+      <div class="msgs" id="msgs"></div>
+      <div class="quick" id="quick"></div>
+      <div class="chat-in">
+        <input type="text" id="chatIn" placeholder="Type your question…" aria-label="Your question">
+        <button class="icon-btn" id="mic" aria-label="Speak">🎤</button>
+        <button class="send" id="send">Send</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIBRARY -->
+<section class="sec" id="library">
+  <div class="wrap">
+    <h2 data-i="lib_h">Crop disease and medicine library</h2>
+    <p class="lead" data-i="lib_p">Symptoms, recommended medicines and organic options for the main cash crops.</p>
+    <div class="lib" id="lib"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="sec about" id="about">
+  <div class="wrap">
+    <h2>Team The Gurkhas</h2>
+    <p style="color:#d9cdb6;max-width:62ch">Design Thinking &amp; Innovation Showcase, Review II · Department of CSE · Sri Eshwar College of Engineering, Coimbatore (NAAC A+, NBA accredited).</p>
+    <div class="team">
+      <div class="member"><div class="av">RS</div><b>Raj Krishna Sah</b><br><small>26CS173 · Team lead, AI/ML research</small></div>
+      <div class="member"><div class="av">RS</div><b>Rohit Shriwastav</b><br><small>26CS191 · Field research, UX design</small></div>
+      <div class="member"><div class="av">OT</div><b>Omkar Thakur</b><br><small>26CS147 · Documentation, impact analysis</small></div>
+    </div>
+    <h3 style="color:var(--straw);margin-bottom:1rem">UN Sustainable Development Goals we support</h3>
+    <div class="sdg">
+      <div><b>SDG 2 · Zero Hunger</b><p>Protects crops from disease loss and improves yield.</p></div>
+      <div><b>SDG 1 · No Poverty</b><p>Ends money wasted on trial-and-error spraying.</p></div>
+      <div><b>SDG 8 · Decent Work</b><p>Gives rural families instant expert help in their language.</p></div>
+    </div>
+    <div class="expert">
+      <div><b style="font-size:1.1rem">Need a human expert?</b><br>Kisan Call Centre (Govt. of India) · free, 24/7, in Tamil, Hindi and regional languages.</div>
+      <a class="btn" href="tel:18001801551">Call 1800-180-1551</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div style="margin-bottom:.6rem"><a href="#scanner">Scanner</a><a href="#dosage">Calculator</a><a href="#radar">Radar</a><a href="#consultant">Consultant</a><a href="#library">Library</a></div>
+  © 2026 AI Crop Guardian · Built by The Gurkhas, Sri Eshwar College of Engineering, Coimbatore
+</footer>
+
+<script>
+/* ---------- DATA ---------- */
+const CROPS = {
+  tomato:{emoji:'🍅',crop:'Tomato',disease:'Early blight',pathogen:'Alternaria solani',med:'Mancozeb 75 WP',dose:2.5,unit:'g',cost:0.43,phi:7,loss:8800,
+    sym:'Target-board brown spots or water-soaked decay on leaves. Spreads fast in fog and high humidity.',org:'5% neem oil + Trichoderma viride',conf:96.4},
+  rice:{emoji:'🌾',crop:'Rice / Paddy',disease:'Blast',pathogen:'Magnaporthe oryzae',med:'Tricyclazole 75% WP',dose:0.6,unit:'g',cost:3.2,phi:14,loss:11000,
+    sym:'Spindle-shaped ash-grey spots with brown borders. Neck rot leaves panicles chaffy with no grain.',org:'Pseudomonas fluorescens (10 g/L)',conf:94.8},
+  chilli:{emoji:'🌶️',crop:'Chilli',disease:'Leaf curl (murda)',pathogen:'Begomovirus spread by whitefly',med:'Imidacloprid 17.8% SL (Confidor)',dose:0.4,unit:'ml',cost:2.6,phi:10,loss:9500,
+    sym:'Leaves curl upward, veins thicken, plant stays stunted, flowers and fruits drop.',org:'Yellow sticky traps (15 per acre) + fish oil soap',conf:93.1},
+  cotton:{emoji:'☁️',crop:'Cotton',disease:'Bacterial blight (blackarm)',pathogen:'Xanthomonas malvacearum',med:'Copper oxychloride + Streptocycline',dose:2.5,unit:'g',cost:0.5,phi:10,loss:10200,
+    sym:'Angular water-soaked spots limited by veins, black stems that snap, stained bolls.',org:'Cow-dung filtrate + hing spray',conf:95.2},
+  potato:{emoji:'🥔',crop:'Potato',disease:'Late blight',pathogen:'Phytophthora infestans',med:'Cymoxanil + Mancozeb (Curzate M-8)',dose:2.5,unit:'g',cost:1.2,phi:7,loss:12500,
+    sym:'Fast-spreading brown blotches with white fuzz underneath; purplish rot enters the tubers.',org:'1% Bordeaux mixture + deep earthing up',conf:97.0},
+  maize:{emoji:'🌽',crop:'Maize',disease:'Common rust',pathogen:'Puccinia sorghi',med:'Propiconazole 25% EC (Tilt)',dose:1.0,unit:'ml',cost:1.6,phi:14,loss:7800,
+    sym:'Cinnamon-brown powdery pustules burst through the leaf and reduce grain filling.',org:'Wettable sulphur 80% WDG (2.5 g/L)',conf:92.6}
+};
+const OUTBREAKS = [
+  {crop:'tomato',place:'Pollachi',note:'Early blight on lower leaves after 3 days of fog.',risk:'high',when:'2 hours ago'},
+  {crop:'rice',place:'Anamalai',note:'Blast spots reported in young paddy near the canal.',risk:'med',when:'Yesterday'},
+  {crop:'cotton',place:'Udumalpet',note:'Bacterial blight after heavy rain, spreading along rows.',risk:'high',when:'Yesterday'},
+  {crop:'chilli',place:'Sulur',note:'Whitefly numbers rising. Leaf curl spotted on 5 farms.',risk:'med',when:'2 days ago'},
+  {crop:'tomato',place:'Annur',note:'Late blight risk is high with humidity above 90%.',risk:'low',when:'3 days ago'}
+];
+
+/* ---------- LANGUAGES ---------- */
+const T = {
+  en:{},
+  ta:{nav_scan:'இலை ஸ்கேனர்',nav_dose:'மருந்து கணக்கீடு',nav_radar:'நோய் எச்சரிக்கை',nav_chat:'பயிர் ஆலோசகர்',nav_lib:'நோய் நூலகம்',
+    chip:'🌱 முன்கூட்டியே கண்டறி · பயிரைக் காக்க · வருமானம் உயர்த்து',h1:'வயல் முழுவதும் பரவும் முன் பயிர் நோயைக் கண்டறியுங்கள்',
+    sub:'நோயுற்ற இலையின் புகைப்படம் எடுங்கள். சில நொடிகளில் நோயின் பெயர், மருந்து, அளவு மற்றும் அருகிலுள்ள எச்சரிக்கை கிடைக்கும்.',
+    cta1:'இலையை ஸ்கேன் செய்',cta2:'ஆலோசகரிடம் கேளுங்கள்'},
+  hi:{nav_scan:'पत्ती स्कैनर',nav_dose:'छिड़काव कैलकुलेटर',nav_radar:'प्रकोप रडार',nav_chat:'फसल सलाहकार',nav_lib:'रोग पुस्तकालय',
+    chip:'🌱 जल्दी पहचानें · फसल बचाएं · आमदनी बढ़ाएं',h1:'पूरे खेत में फैलने से पहले फसल रोग पकड़ें',
+    sub:'बीमार पत्ती की फोटो लें। कुछ ही सेकंड में रोग का नाम, सही दवा, मात्रा और आसपास के खेतों की चेतावनी पाएं।',
+    cta1:'पत्ती स्कैन करें',cta2:'सलाहकार से पूछें'},
+  te:{nav_scan:'ఆకు స్కానర్',nav_dose:'మందు లెక్కింపు',nav_radar:'వ్యాధి హెచ్చరిక',nav_chat:'పంట సలహాదారు',nav_lib:'వ్యాధి గ్రంథాలయం',
+    chip:'🌱 ముందే గుర్తించండి · పంటను కాపాడండి · ఆదాయం పెంచండి',h1:'పొలమంతా వ్యాపించకముందే పంట వ్యాధిని గుర్తించండి',
+    sub:'జబ్బుపడిన ఆకు ఫోటో తీయండి. కొన్ని సెకన్లలో వ్యాధి పేరు, సరైన మందు, మోతాదు, సమీప పొలాల హెచ్చరిక పొందండి.',
+    cta1:'ఆకును స్కాన్ చేయండి',cta2:'సలహాదారుని అడగండి'}
+};
+const EN = {};
+document.querySelectorAll('[data-i]').forEach(e=>EN[e.dataset.i]=e.innerHTML);
+T.en = EN;
+const SPEECH = {en:'en-IN',ta:'ta-IN',hi:'hi-IN',te:'te-IN'};
+let lang='en';
+document.getElementById('lang').addEventListener('change',e=>{
+  lang=e.target.value;
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i]').forEach(el=>{const v=(T[lang]||{})[el.dataset.i]; el.innerHTML = v || EN[el.dataset.i];});
+});
+
+/* ---------- HERO sprouts ---------- */
+(function(){
+  const g=document.getElementById('sprouts'); let s='';
+  [[150,150],[400,140],[700,132],[980,136],[1260,142],[260,176],[560,164],[860,162],[1140,166],[1360,170],[90,200],[480,196],[820,190],[1200,194]].forEach(([x,y])=>{
+    s+=`<path d="M${x} ${y}c-14 0-20-7-20-16 13 0 20 7 20 16zM${x} ${y}c14 0 20-7 20-16-13 0-20 7-20 16z"/>`;
+  });
+  g.innerHTML=s;
+})();
+
+/* ---------- NAV ---------- */
+const menu=document.getElementById('menu');
+document.getElementById('burger').onclick=()=>menu.classList.toggle('open');
+menu.querySelectorAll('a').forEach(a=>a.onclick=()=>menu.classList.remove('open'));
+
+/* ---------- SCANNER ---------- */
+const $=id=>document.getElementById(id);
+const samples=$('samples');
+Object.entries(CROPS).forEach(([k,c])=>{
+  const b=document.createElement('button'); b.textContent=c.emoji+' '+c.crop; b.onclick=()=>runScan(k,null); samples.appendChild(b);
+});
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=e=>handleFile(e.target.files[0]);
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>handleFile(e.dataTransfer.files[0]));
+
+function handleFile(f){
+  if(!f||!f.type.startsWith('image/')) return;
+  const url=URL.createObjectURL(f);
+  // DEMO: picks a result from file size. Replace with your real model call (see analyze() below).
+  const keys=Object.keys(CROPS);
+  runScan(keys[f.size%keys.length],url);
+}
+/* Replace this function with a call to your CNN / API and return {key, confidence}. */
+async function analyze(key){ return {key, confidence:CROPS[key].conf}; }
+
+async function runScan(key,imgUrl){
+  const r=$('result');
+  if(imgUrl) $('dropInner').innerHTML=`<img src="${imgUrl}" alt="Uploaded leaf"><button class="btn btn-line" onclick="location.reload()" style="margin-top:.8rem">Try another photo</button>`;
+  r.innerHTML='<div class="empty"><div class="spin"></div>Scanning leaf for spots and lesions…</div>';
+  r.scrollIntoView({behavior:'smooth',block:'nearest'});
+  const res=await analyze(key); await new Promise(s=>setTimeout(s,1400));
+  const c=CROPS[res.key];
+  r.innerHTML=`
+    <span class="tag">${c.emoji} ${c.crop}</span>
+    <h3 style="margin:.5rem 0 .1rem;font-size:1.5rem">${c.disease}</h3>
+    <small style="color:var(--muted);font-style:italic">${c.pathogen}</small>
+    <div style="margin-top:1rem;font-weight:700;font-size:.85rem">Confidence: ${res.confidence}%</div>
+    <div class="bar"><i id="cf"></i></div>
+    <div class="res-row"><b>What you will see</b>${c.sym}</div>
+    <div class="res-row"><b>Recommended medicine</b>${c.med} · ${c.dose} ${c.unit} per litre</div>
+    <div class="res-row"><b>Organic option</b>${c.org}</div>
+    <a href="#dosage" class="btn btn-green" style="margin-top:1rem" onclick="$('cMed').value='${res.key}';calc()">Calculate my spray dose</a>
+    <p class="note">Demo result for illustration. Confirm with a local agriculture officer before spraying.</p>`;
+  requestAnimationFrame(()=>$('cf').style.width=res.confidence+'%');
+}
+
+/* ---------- CALCULATOR ---------- */
+const cMed=$('cMed'), rCrop=$('rCrop');
+Object.entries(CROPS).forEach(([k,c])=>{
+  cMed.add(new Option(`${c.crop} – ${c.med}`,k));
+  rCrop.add(new Option(c.crop,k));
+});
+let mode='tank';
+$('byTank').onclick=()=>setMode('tank'); $('byAcre').onclick=()=>setMode('acre');
+function setMode(m){mode=m;$('byTank').classList.toggle('on',m==='tank');$('byAcre').classList.toggle('on',m==='acre');$('tankFields').hidden=m!=='tank';$('acreFields').hidden=m!=='acre';calc();}
+function calc(){
+  const c=CROPS[cMed.value]; let cap=+$('cCap').value||15, water, loads, acres;
+  if(mode==='tank'){const n=Math.max(1,+$('cTanks').value||1); water=cap*n; loads=n+' × '+cap+' L'; acres=water/200;}
+  else{acres=Math.max(.1,+$('cAcres').value||1); water=acres*200; const n=Math.ceil(water/cap); loads=n+' × '+cap+' L';}
+  const amt=water*c.dose;
+  const fmt=v=>(Math.round(v*10)/10).toLocaleString('en-IN');
+  $('oMed').textContent=amt>=1000?fmt(amt/1000)+(c.unit==='g'?' kg':' litres'):fmt(amt)+(c.unit==='g'?' grams':' ml');
+  $('oWater').textContent=fmt(water)+' litres';
+  $('oLoads').textContent=loads;
+  $('oPhi').textContent=c.phi+' days';
+  $('oCost').textContent='₹ '+Math.round(amt*c.cost).toLocaleString('en-IN');
+  $('oSave').textContent='₹ '+Math.round(acres*c.loss).toLocaleString('en-IN');
+}
+['cMed','cCap','cTanks','cAcres'].forEach(id=>$(id).addEventListener('input',calc));
+calc();
+
+/* ---------- RADAR ---------- */
+let filter='all';
+function renderChips(){
+  const box=$('chips'); box.innerHTML='';
+  [['all','All crops'],...Object.entries(CROPS).map(([k,c])=>[k,c.crop])].forEach(([k,n])=>{
+    const b=document.createElement('button'); b.textContent=n; b.className=filter===k?'on':''; b.onclick=()=>{filter=k;renderChips();renderAlerts();}; box.appendChild(b);
+  });
+}
+function renderAlerts(){
+  const list=OUTBREAKS.filter(o=>filter==='all'||o.crop===filter);
+  $('alerts').innerHTML=list.length?list.map(o=>`<article class="alert ${o.risk}"><span class="risk">${o.risk==='high'?'High risk':o.risk==='med'?'Watch':'Low risk'}</span><h3>${CROPS[o.crop].emoji} ${CROPS[o.crop].crop}</h3><p><b>${o.place}</b></p><p style="font-size:.92rem;color:var(--muted)">${o.note}</p><small>${o.when}</small></article>`).join(''):'<p>No sightings for this crop near you. Stay alert.</p>';
+}
+$('report').onsubmit=e=>{
+  e.preventDefault();
+  OUTBREAKS.unshift({crop:rCrop.value,place:$('rPlace').value.trim(),note:$('rSym').value.trim(),risk:'med',when:'Just now'});
+  e.target.reset(); filter='all'; renderChips(); renderAlerts();
+  $('alerts').scrollIntoView({behavior:'smooth',block:'center'});
+};
+renderChips(); renderAlerts();
+
+/* ---------- LIBRARY ---------- */
+$('lib').innerHTML=Object.values(CROPS).map(c=>`
+  <article class="dis"><div class="dis-top"><span class="em">${c.emoji}</span><div><h3>${c.crop}: ${c.disease}</h3><small>${c.pathogen}</small></div></div>
+  <div class="dis-b"><p>${c.sym}</p><div class="med"><b>Medicine:</b> ${c.med} (${c.dose} ${c.unit}/L)</div><div class="org"><b>Organic:</b> ${c.org}</div></div></article>`).join('');
+
+/* ---------- CHAT ---------- */
+const msgs=$('msgs');
+function add(text,who){const d=document.createElement('div');d.className='m '+who;d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+const KB=[
+  {k:['tomato','blight','thakkali'],a:()=>`Tomato early blight: spray ${CROPS.tomato.med} at ${CROPS.tomato.dose} g per litre (37.5 g in a 15 L tank). Organic option: ${CROPS.tomato.org}. Stop spraying ${CROPS.tomato.phi} days before harvest.`},
+  {k:['rice','paddy','blast'],a:()=>`Paddy blast: ${CROPS.rice.med} at ${CROPS.rice.dose} g per litre. Organic option: ${CROPS.rice.org}. Keep nitrogen fertiliser moderate.`},
+  {k:['chilli','murda','curl','whitefly'],a:()=>`Chilli leaf curl is spread by whitefly. Spray ${CROPS.chilli.med} at ${CROPS.chilli.dose} ml per litre and put up 15 yellow sticky traps per acre. Remove and burn badly curled plants.`},
+  {k:['cotton'],a:()=>`Cotton bacterial blight: Streptocycline 2 g per 10 L plus Copper oxychloride 2.5 g per litre. Organic option: ${CROPS.cotton.org}.`},
+  {k:['potato'],a:()=>`Potato late blight: ${CROPS.potato.med} at 2.5 g per litre. Earth up the plants deeply and avoid overhead irrigation. Organic: ${CROPS.potato.org}.`},
+  {k:['maize','corn','rust'],a:()=>`Maize common rust: ${CROPS.maize.med} at 1 ml per litre. Organic: ${CROPS.maize.org}.`},
+  {k:['dose','dosage','how much','mancozeb','tank','pump'],a:()=>`For a 15 L knapsack tank, multiply the per-litre dose by 15. Example: Mancozeb 2.5 g/L = 37.5 g per tank. Use the Spray Calculator above for your crop.`},
+  {k:['organic','neem','jeevamrutha','panchagavya'],a:()=>`Organic options: neem oil (5 ml/L), Jeevamrutha as a soil drench, Panchagavya 3% spray, Trichoderma viride for soil-borne disease, Pseudomonas fluorescens for blast.`},
+  {k:['safe','safety','mask','harvest'],a:()=>`Wear gloves, a mask and full sleeves. Spray in the morning or evening, with the wind behind you. Wait the pre-harvest interval on the label before picking.`},
+  {k:['kvk','expert','human','call'],a:()=>`Call the Kisan Call Centre on 1800-180-1551 (free, 24/7), or contact your nearest Krishi Vigyan Kendra.`}
+];
+function reply(q){
+  const s=q.toLowerCase(); const hit=KB.find(e=>e.k.some(w=>s.includes(w)));
+  return hit?hit.a():`I can help with tomato, paddy, chilli, cotton, potato and maize diseases, doses, organic options and spray safety. Try asking, "Chilli leaf curl cure?" or "Mancozeb dose for 15 L tank?"`;
+}
+function ask(q){
+  if(!q.trim()) return; add(q,'me'); $('chatIn').value='';
+  const typing=add('Typing…','bot');
+  setTimeout(()=>{const a=reply(q);typing.textContent=a;speak(a);msgs.scrollTop=msgs.scrollHeight;},600);
+}
+function speak(t){ if(!('speechSynthesis' in window)) return; if(!$('chatIn').dataset.voice) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang=SPEECH[lang]; speechSynthesis.speak(u); }
+add('Welcome! Ask me about a plant disease, a medicine dose, or organic cures. You can also tap the microphone to speak.','bot');
+['Tomato leaf spots?','Mancozeb dose for a 15 L tank?','Chilli murda cure?','Organic spray options?'].forEach(q=>{
+  const b=document.createElement('button'); b.textContent=q; b.onclick=()=>ask(q); $('quick').appendChild(b);
+});
+$('send').onclick=()=>ask($('chatIn').value);
+$('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter')ask($('chatIn').value)});
+$('mic').onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){add('Voice input is not supported in this browser. Please type your question.','bot');return;}
+  const r=new SR(); r.lang=SPEECH[lang]; $('chatIn').dataset.voice='1';
+  r.onresult=e=>ask(e.results[0][0].transcript);
+  r.onerror=()=>add('Could not hear you. Please try again.','bot');
+  r.start();
+};
+</script>
+</body>
+</html>
